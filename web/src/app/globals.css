@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1e1638;
+  --color-ink-2: #261d47;
+  --color-ink-3: #31265a;
+  --color-line: #3d3170;
+  --color-violet: #6b4bff;
+  --color-gold: #e9b949;
+  --color-gold-2: #f7e7b0;
+  --color-paper: #f8f6ff;
+  --color-mute: #b3abd6;
+  --color-good: #4ade80;
+  --color-bad: #f87171;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "PingFang TC", "Hiragino Sans GB", "Microsoft YaHei", "Microsoft JhengHei", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgb(107 75 255 / 0.22), transparent 60%),
+    radial-gradient(900px 420px at -10% 10%, rgb(233 185 73 / 0.10), transparent 60%),
+    var(--color-ink);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.gold-text {
+  background: linear-gradient(180deg, #fff3c9 0%, #e9b949 55%, #b8862a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card {
+  border: 1px solid var(--color-line);
+  background: linear-gradient(180deg, rgb(49 38 90 / 0.55), rgb(38 29 71 / 0.55));
+  border-radius: 1rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.7rem 1.1rem;
+  font-weight: 600;
+  transition: filter 0.15s, background 0.15s;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-gold {
+  background: linear-gradient(180deg, #f5d27a, #e9b949);
+  color: #1e1638;
+}
+.btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-ghost {
+  border: 1px solid var(--color-line);
+  color: var(--color-paper);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--color-ink-3);
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: rgb(30 22 56 / 0.8);
+  padding: 0.8rem 0.9rem;
+  font-size: 1.15rem;
+  outline: none;
+}
+.input:focus {
+  border-color: var(--color-gold);
+}
