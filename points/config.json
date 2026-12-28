@@ -1,0 +1,49 @@
+{
+  "rpcUrl": "https://rpc-gel.inkonchain.com",
+  "deployment": "../contracts/deployments/57073.json",
+  "deployConfig": "../contracts/config/mainnet.json",
+  "fromBlock": 64985177,
+  "logsBlockRange": 1000,
+  "season": {
+    "name": "Season 1",
+    "start": 1798484400,
+    "end": 1800903600
+  },
+  "sources": [
+    {
+      "name": "LGOLD",
+      "token": "LustreGold",
+      "decimals": 6,
+      "pointsPerUnitPerDay": 100
+    },
+    {
+      "name": "stLGOLD",
+      "token": "StakedLustreGold",
+      "decimals": 6,
+      "valueIn": "erc4626",
+      "pointsPerUnitPerDay": 150
+    }
+  ],
+  "excludeContracts": true,
+  "allowContracts": [],
+  "exclude": [],
+  "minPoints": 1,
+  "referral": {
+    "bonusBps": 1000,
+    "maxBonusPoints": 100000
+  },
+  "leaderboardSize": 100,
+  "airdrop": {
+    "totalLstr": 5000000
+  },
+  "mining": {
+    "token": "LustreToken",
+    "start": 0,
+    "epochSeconds": 604800,
+    "schedule": {
+      "total": 20000000,
+      "epochs": 104,
+      "decayBps": 100
+    }
+  }
+}
