@@ -1,0 +1,327 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+/*FONTS*/
+* { margin: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0a10; }
+body { --u: calc(min(100vw, 100vh) / 1080); color: #f5f1e8; font-family: Inter, sans-serif; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse 90% 70% at 50% 0%, #1b1724 0%, #0b0a10 65%); }
+#rays { position: absolute; inset: 0;
+  -webkit-mask: radial-gradient(ellipse 85% 95% at 50% -8%, #000 0%, rgba(0,0,0,.45) 45%, transparent 80%); }
+#glow { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 45% at 50% 0%, rgba(230,184,79,.22), transparent 70%); }
+#dots { position: absolute; inset: 0; }
+.scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; padding: calc(80 * var(--u)); }
+.h { font-family: Fraunces, serif; font-weight: 500; font-size: calc(104 * var(--u)); line-height: 1.04; letter-spacing: -0.01em; }
+.h2 { font-family: Fraunces, serif; font-weight: 500; font-size: calc(78 * var(--u)); line-height: 1.08; }
+.gold, .sub.gold { background: linear-gradient(100deg, #f6e3a8 0%, #e6b84f 45%, #b8862d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { margin-top: calc(28 * var(--u)); font-size: calc(34 * var(--u)); line-height: 1.4; color: #b9b3c4; max-width: calc(1150 * var(--u)); }
+.eyebrow { font-size: calc(24 * var(--u)); letter-spacing: .28em; text-transform: uppercase; color: #e6b84f; font-weight: 600; margin-bottom: calc(26 * var(--u)); }
+.row { display: flex; align-items: center; justify-content: center; gap: calc(56 * var(--u)); }
+.card { background: linear-gradient(180deg, rgba(34,31,44,.92), rgba(19,18,25,.92)); border: 1px solid rgba(230,184,79,.22); border-radius: calc(36 * var(--u));
+  box-shadow: 0 calc(30 * var(--u)) calc(90 * var(--u)) rgba(0,0,0,.45), inset 0 1px 0 rgba(246,227,168,.12); }
+.pill { display: inline-flex; align-items: center; gap: calc(16 * var(--u)); padding: calc(18 * var(--u)) calc(34 * var(--u)); border-radius: 999px; font-weight: 600;
+  font-size: calc(38 * var(--u)); border: 1px solid rgba(230,184,79,.35); background: rgba(28,26,36,.9); }
+.dot { width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; }
+.eq { font-family: Fraunces, serif; font-size: calc(120 * var(--u)); color: #e6b84f; }
+.lbl { font-size: calc(30 * var(--u)); color: #9d97a8; margin-top: calc(18 * var(--u)); letter-spacing: .04em; }
+.bar { height: calc(30 * var(--u)); border-radius: 999px; background: linear-gradient(90deg, #b8862d, #e6b84f, #f6e3a8); }
+.track { height: calc(30 * var(--u)); border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.badge { display: inline-flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(12 * var(--u)) calc(26 * var(--u)); border-radius: 999px; color: #5ee39a;
+  border: 1px solid rgba(94,227,154,.45); font-weight: 700; letter-spacing: .14em; font-size: calc(24 * var(--u)); text-transform: uppercase; }
+.live { width: calc(16 * var(--u)); height: calc(16 * var(--u)); border-radius: 50%; background: #5ee39a; box-shadow: 0 0 0 calc(6 * var(--u)) rgba(94,227,154,.18); }
+.btn { display: inline-flex; align-items: center; gap: calc(14 * var(--u)); padding: calc(26 * var(--u)) calc(54 * var(--u)); border-radius: 999px; font-weight: 700;
+  font-size: calc(36 * var(--u)); color: #1a1408; background: linear-gradient(180deg, #f6e3a8, #e6b84f 55%, #c9952f); position: relative; overflow: hidden;
+  box-shadow: 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.25); }
+.sheen { position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); }
+.small { font-size: calc(22 * var(--u)); color: #7d778a; }
+@media (orientation: portrait) {
+  .row.stack { flex-direction: column; gap: calc(34 * var(--u)); }
+  .h { font-size: calc(96 * var(--u)); }
+  .sub { font-size: calc(36 * var(--u)); }
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="rays"></div>
+  <div id="glow"></div>
+  <svg id="dots"></svg>
+
+  <!-- 1: logo -->
+  <div class="scene" id="s1">
+    <svg id="mark" viewBox="0 0 64 64" style="width: calc(230 * var(--u)); height: calc(230 * var(--u)); overflow: visible">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2" /><stop offset=".5" stop-color="#e6b84f" /><stop offset="1" stop-color="#a8761f" /></linearGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="3" /></filter>
+      </defs>
+      <path id="markGlow" d="M32 17 47 32 32 47 17 32Z" fill="#e6b84f" filter="url(#blur)" opacity="0" />
+      <path id="markOuter" d="M32 5 59 32 32 59 5 32Z" fill="none" stroke="url(#g)" stroke-width="4.5" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+      <g id="markInner" style="transform-origin: 32px 32px">
+        <path d="M32 17 47 32 32 47 17 32Z" fill="url(#g)" />
+        <path d="M32 17 47 32H32Z" fill="#fff" fill-opacity=".38" />
+        <path d="M17 32H32V47Z" fill="#000" fill-opacity=".18" />
+      </g>
+    </svg>
+    <div class="h" id="word" style="margin-top: calc(40 * var(--u)); font-size: calc(150 * var(--u))">Lustre</div>
+    <div class="sub gold" id="tag" style="font-family: Fraunces, serif; font-size: calc(54 * var(--u)); margin-top: calc(14 * var(--u))">Tokenized gold on Ink.</div>
+  </div>
+
+  <!-- 2: 1 LGOLD = 1 oz -->
+  <div class="scene" id="s2">
+    <div class="row stack">
+      <div id="coinWrap" style="display:flex;flex-direction:column;align-items:center">
+        <svg viewBox="0 0 200 200" style="width: calc(300 * var(--u)); height: calc(300 * var(--u)); background: radial-gradient(closest-side, rgba(230,184,79,.21), transparent)">
+          <defs>
+            <radialGradient id="cg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff1c2" /><stop offset=".45" stop-color="#e6b84f" /><stop offset="1" stop-color="#9c6b1c" /></radialGradient>
+            <linearGradient id="cr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2" /><stop offset="1" stop-color="#8a5c14" /></linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="url(#cr)" />
+          <circle cx="100" cy="100" r="86" fill="url(#cg)" />
+          <circle cx="100" cy="100" r="74" fill="none" stroke="#a8761f" stroke-opacity=".45" stroke-width="2" />
+          <g transform="translate(60 60) scale(1.25)">
+            <path d="M32 5 59 32 32 59 5 32Z" fill="none" stroke="#8a5c14" stroke-opacity=".75" stroke-width="4.5" stroke-linejoin="round" />
+            <path d="M32 17 47 32 32 47 17 32Z" fill="#a8761f" fill-opacity=".8" />
+          </g>
+          <ellipse id="coinShine" cx="70" cy="60" rx="36" ry="18" fill="#fff" opacity=".25" transform="rotate(-30 70 60)" />
+        </svg>
+        <div class="h2" style="margin-top: calc(20 * var(--u))">1 LGOLD</div>
+      </div>
+      <div class="eq" id="eqSign">=</div>
+      <div id="barWrap" style="display:flex;flex-direction:column;align-items:center">
+        <svg viewBox="0 0 300 200" style="width: calc(400 * var(--u)); height: calc(300 * var(--u)); background: radial-gradient(closest-side, rgba(230,184,79,.01), transparent)">
+          <defs>
+            <linearGradient id="bt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2" /><stop offset="1" stop-color="#e6b84f" /></linearGradient>
+            <linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b84f" /><stop offset="1" stop-color="#9c6b1c" /></linearGradient>
+            <linearGradient id="bs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8862d" /><stop offset="1" stop-color="#7a5212" /></linearGradient>
+          </defs>
+          <polygon points="70,60 230,60 262,130 38,130" fill="url(#bt)" />
+          <polygon points="38,130 262,130 262,168 38,168" fill="url(#bf)" />
+          <polygon points="230,60 262,130 262,168 250,140" fill="url(#bs)" opacity=".6" />
+          <text x="150" y="105" text-anchor="middle" font-family="Fraunces" font-size="26" fill="#9c6b1c" fill-opacity=".8">1 oz · gold</text>
+          <clipPath id="barClip"><polygon points="70,60 230,60 262,130 262,168 38,168 38,130" /></clipPath>
+          <g clip-path="url(#barClip)"><polygon id="barShine" points="0,40 34,40 4,180 -30,180" fill="#fff" opacity=".35" /></g>
+        </svg>
+        <div class="h2" style="margin-top: calc(20 * var(--u))">1 oz of gold</div>
+      </div>
+    </div>
+    <div class="sub" id="s2sub">Backed 1:1 by XAUt0, Tether's gold token, held in the LGOLD contract.</div>
+  </div>
+
+  <!-- 3: redeem -->
+  <div class="scene" id="s3">
+    <div class="eyebrow">Mint &amp; Redeem</div>
+    <div class="h">Mint and redeem<br /><span class="gold">1:1.</span></div>
+    <div class="row" style="margin-top: calc(70 * var(--u)); gap: calc(40 * var(--u)); position: relative">
+      <div class="pill"><span class="dot" style="background: linear-gradient(135deg,#f6e3a8,#b8862d)"></span>LGOLD</div>
+      <svg viewBox="0 0 120 40" style="width: calc(170 * var(--u)); height: calc(56 * var(--u))">
+        <path d="M6 14H104M90 4l14 10-14 10" fill="none" stroke="#e6b84f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M114 30H16M30 20 16 30l14 10" fill="none" stroke="#9d97a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <circle id="flow1" cx="6" cy="14" r="5" fill="#f6e3a8" />
+        <circle id="flow2" cx="114" cy="30" r="5" fill="#cfc9d8" />
+      </svg>
+      <div class="pill"><span class="dot" style="background: linear-gradient(135deg,#e9d9a8,#8a7a4a)"></span>XAUt0</div>
+    </div>
+    <div class="sub">Mint with XAUt0, ETH or USDT0. Redeem LGOLD for XAUt0 straight from the contract. No admin mint.</div>
+  </div>
+
+  <!-- 4: earn -->
+  <div class="scene" id="s4">
+    <div class="eyebrow">Earn</div>
+    <div class="h">Gold that <span class="gold">earns.</span></div>
+    <div class="card" style="margin-top: calc(60 * var(--u)); width: calc(900 * var(--u)); padding: calc(44 * var(--u)) calc(52 * var(--u)); text-align: left">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size: calc(30 * var(--u)); color: #9d97a8">LGOLD per stLGOLD</div>
+        <div class="badge" style="color:#e6b84f;border-color:rgba(230,184,79,.45)">Fees in</div>
+      </div>
+      <svg viewBox="0 0 800 220" style="width: 100%; height: calc(240 * var(--u)); margin-top: calc(20 * var(--u)); overflow: visible">
+        <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b84f" stop-opacity=".28" /><stop offset="1" stop-color="#e6b84f" stop-opacity="0" /></linearGradient>
+        <clipPath id="reveal"><rect id="revealRect" x="0" y="-20" width="0" height="260" /></clipPath></defs>
+        <g clip-path="url(#reveal)">
+          <path d="M0 200 C120 196 180 186 260 176 S400 150 480 128 S640 70 800 30 L800 220 L0 220Z" fill="url(#area)" />
+          <path d="M0 200 C120 196 180 186 260 176 S400 150 480 128 S640 70 800 30" fill="none" stroke="#e6b84f" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <circle id="tip" r="10" fill="#f6e3a8" />
+      </svg>
+    </div>
+    <div class="sub">Put LGOLD in stLGOLD. It stays gold, and grows with its share of protocol fees.</div>
+  </div>
+
+  <!-- 5: reserves -->
+  <div class="scene" id="s5">
+    <div class="eyebrow">Proof of Reserves</div>
+    <div class="h">Every ounce,<br /><span class="gold">checked on-chain.</span></div>
+    <div class="card" style="margin-top: calc(60 * var(--u)); width: calc(900 * var(--u)); padding: calc(44 * var(--u)) calc(52 * var(--u)); text-align: left">
+      <div style="font-size: calc(30 * var(--u)); color: #9d97a8">XAUt0 held by the LGOLD contract</div>
+      <div class="track" style="margin-top: calc(14 * var(--u))"><div class="bar" id="b1" style="width:0"></div></div>
+      <div style="font-size: calc(30 * var(--u)); color: #9d97a8; margin-top: calc(34 * var(--u))">LGOLD supply</div>
+      <div class="track" style="margin-top: calc(14 * var(--u))"><div class="bar" id="b2" style="width:0; background: linear-gradient(90deg,#5a4bb0,#7b61ff)"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top: calc(40 * var(--u))">
+        <div style="display:flex;align-items:center;gap:calc(14 * var(--u));font-size:calc(28 * var(--u));color:#b9b3c4"><span class="live"></span>Read live from Ink</div>
+        <div class="badge" id="covers">✓ Covers supply</div>
+      </div>
+    </div>
+    <div class="sub">Anyone can check it, and a snapshot is stored on-chain every hour.</div>
+  </div>
+
+  <!-- 6: LSTR -->
+  <div class="scene" id="s6">
+    <svg id="lcoin" viewBox="0 0 200 200" style="width: calc(220 * var(--u)); height: calc(220 * var(--u)); background: radial-gradient(closest-side, rgba(230,184,79,.21), transparent)">
+      <circle cx="100" cy="100" r="96" fill="url(#cr)" />
+      <circle cx="100" cy="100" r="86" fill="url(#cg)" />
+      <text x="100" y="118" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="48" fill="#7a5212" fill-opacity=".85">LSTR</text>
+    </svg>
+    <div class="h" style="margin-top: calc(40 * var(--u))"><span class="gold">$LSTR</span> launches<br />on hookit.fun.</div>
+    <div class="sub">Stake it for a share of protocol fees and a vote on Lustre. Holding LGOLD or stLGOLD earns points toward the airdrop.</div>
+  </div>
+
+  <!-- 7: end card -->
+  <div class="scene" id="s7">
+    <svg viewBox="0 0 64 64" style="width: calc(150 * var(--u)); height: calc(150 * var(--u))">
+      <path d="M32 5 59 32 32 59 5 32Z" fill="none" stroke="url(#g)" stroke-width="4.5" stroke-linejoin="round" />
+      <path d="M32 17 47 32 32 47 17 32Z" fill="url(#g)" />
+      <path d="M32 17 47 32H32Z" fill="#fff" fill-opacity=".38" />
+      <path d="M17 32H32V47Z" fill="#000" fill-opacity=".18" />
+    </svg>
+    <div class="h" style="margin-top: calc(30 * var(--u)); font-size: calc(120 * var(--u))">Lustre</div>
+    <div class="sub gold" style="font-family: Fraunces, serif; font-size: calc(48 * var(--u)); margin-top: calc(6 * var(--u))">Gold, on Ink.</div>
+    <div style="margin-top: calc(36 * var(--u)); padding: calc(26 * var(--u)) calc(90 * var(--u)); background: radial-gradient(closest-side, rgba(230,184,79,.2), transparent)"><div class="btn">getlustre.xyz<span class="sheen" id="sheen"></span></div></div>
+    <div style="margin-top: calc(34 * var(--u)); font-size: calc(32 * var(--u)); color: #b9b3c4">@LustreOnInk</div>
+    <div class="small" style="margin-top: calc(70 * var(--u))">Independent project. Not affiliated with Ink, Kraken or Tether.</div>
+  </div>
+</div>
+
+<script>
+const SCENES = [
+  ["s1", 0, 4.2],
+  ["s2", 4.2, 9.0],
+  ["s3", 9.0, 13.2],
+  ["s4", 13.2, 17.6],
+  ["s5", 17.6, 22.0],
+  ["s6", 22.0, 26.4],
+  ["s7", 26.4, 32.0],
+];
+const DURATION = 32;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+// close to the site's [0.22, 1, 0.36, 1] curve: fast start, long soft landing
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 4);
+const inOut = (x) => { x = clamp(x); return x < 0.5 ? 8 * x ** 4 : 1 - Math.pow(-2 * x + 2, 4) / 2; };
+const prog = (t, start, dur) => ease((t - start) / dur);
+const $ = (id) => document.getElementById(id);
+
+// slow drifting gold dots, seeded so every frame is repeatable
+const W = innerWidth, H = innerHeight;
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const dots = Array.from({ length: 46 }, () => ({ x: rnd() * W, y: rnd() * H, r: 1 + rnd() * 2.4, sp: 8 + rnd() * 18, ph: rnd() * 6.28, o: 0.25 + rnd() * 0.5 }));
+$("dots").setAttribute("viewBox", `0 0 ${W} ${H}`);
+$("dots").innerHTML = dots.map((d, i) => `<circle id="d${i}" r="${d.r}" fill="#e6b84f" />`).join("");
+
+function sceneStyle(el, t, a, b) {
+  const fin = 0.7, fout = 0.5;
+  let o = 0, y = 0, s = 1;
+  const a0 = a > 0 ? a - 0.3 : a;
+  if (t >= a0 && t <= b) {
+    const pin = prog(t, a0, fin);
+    const pout = b >= DURATION ? 0 : clamp((t - (b - fout)) / fout);
+    o = pin * (1 - inOut(pout));
+    y = (1 - pin) * 24 - inOut(pout) * 14;
+    s = 1 + (1 - pin) * 0.015;
+  }
+  el.style.opacity = o;
+  el.style.transform = `translateY(calc(${y} * var(--u))) scale(${s})`;
+  el.style.visibility = o > 0.001 ? "visible" : "hidden";
+}
+
+function stagger(sceneId, t, a, gap = 0.12, delay = 0.15) {
+  [...$(sceneId).children].forEach((c, i) => {
+    const p = prog(t, a - 0.3 + delay + i * gap, 0.6);
+    c.style.opacity = p;
+    c.style.transform = `translateY(calc(${(1 - p) * 12} * var(--u)))`;
+  });
+}
+
+window.render = (t) => {
+  // background
+  const ang = Math.sin(t / 5) * 1.6;
+  $("rays").style.background = `repeating-conic-gradient(from ${ang}deg at 50% -12%, rgba(230,184,79,.055) 0deg 2.2deg, transparent 2.2deg 9deg)`;
+  $("rays").style.opacity = 0.35 + prog(t, 0, 2.5) * 0.65;
+  $("glow").style.opacity = 0.6 + Math.sin(t / 3) * 0.08;
+  dots.forEach((d, i) => {
+    const c = $("d" + i);
+    const y = (((d.y - t * d.sp) % H) + H) % H;
+    c.setAttribute("cx", d.x + Math.sin(t / 4 + d.ph) * 14);
+    c.setAttribute("cy", y);
+    c.setAttribute("opacity", (0.05 + 0.04 * Math.sin(t + d.ph)) * d.o * 1.6 * prog(t, 0, 2));
+  });
+
+  SCENES.forEach(([id, a, b]) => sceneStyle($(id), t, a, b));
+
+  // 1: logo draws itself
+  const po = inOut((t - 0.2) / 1.4);
+  $("markOuter").setAttribute("stroke-dasharray", po >= 1 ? "none" : "100");
+  $("markOuter").setAttribute("stroke-dashoffset", 100 - 100 * po);
+  const pi = prog(t, 1.0, 0.9);
+  $("markInner").style.opacity = pi;
+  $("markInner").style.transform = `scale(${0.6 + 0.4 * pi})`;
+  $("markGlow").setAttribute("opacity", 0.55 * prog(t, 1.2, 1) * (0.85 + 0.15 * Math.sin(t * 2)));
+  const pw = prog(t, 1.5, 0.8), pt = prog(t, 2.0, 0.8);
+  $("word").style.opacity = pw; $("word").style.transform = `translateY(calc(${(1 - pw) * 14} * var(--u)))`;
+  $("tag").style.opacity = pt; $("tag").style.transform = `translateY(calc(${(1 - pt) * 14} * var(--u)))`;
+
+  // 2: coin = bar
+  const [, a2] = SCENES[1];
+  const pc = prog(t, a2 + 0.2, 0.7), pe = prog(t, a2 + 0.6, 0.6), pb = prog(t, a2 + 0.9, 0.7), ps = prog(t, a2 + 1.5, 0.7);
+  $("coinWrap").style.opacity = pc; $("coinWrap").style.transform = `translateY(calc(${(1 - pc) * 16} * var(--u)))`;
+  $("eqSign").style.opacity = pe;
+  $("barWrap").style.opacity = pb; $("barWrap").style.transform = `translateY(calc(${(1 - pb) * 16} * var(--u)))`;
+  $("s2sub").style.opacity = ps;
+  const sh = clamp((t - a2 - 1.6) / 1.2);
+  $("barShine").setAttribute("transform", `translate(${-40 + sh * 340} 0)`);
+  $("coinShine").setAttribute("opacity", 0.18 + 0.12 * Math.sin(t * 1.6));
+
+  // 3: tokens flow both ways
+  const [, a3] = SCENES[2];
+  stagger("s3", t, a3);
+  const f = ((t - a3) % 1.6) / 1.6;
+  $("flow1").setAttribute("cx", 6 + 92 * inOut(f));
+  $("flow2").setAttribute("cx", 114 - 92 * inOut((f + 0.5) % 1));
+
+  // 4: rate line draws upward
+  const [, a4] = SCENES[3];
+  stagger("s4", t, a4);
+  const pl = inOut((t - a4 - 0.7) / 2.4);
+  $("revealRect").setAttribute("width", 800 * pl);
+  const path = document.querySelector("#s4 path[fill='none']");
+  const L = path.getTotalLength();
+  let lo = 0, hi = L;
+  for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; path.getPointAtLength(m).x < 800 * pl ? (lo = m) : (hi = m); }
+  const pt4 = path.getPointAtLength(lo);
+  $("tip").setAttribute("cx", pt4.x); $("tip").setAttribute("cy", pt4.y); $("tip").setAttribute("opacity", pl > 0.01 ? 1 : 0);
+
+  // 5: held and supply bars fill to the same length, then the badge
+  const [, a5] = SCENES[4];
+  stagger("s5", t, a5);
+  $("b1").style.width = 100 * inOut((t - a5 - 0.7) / 1.4) + "%";
+  $("b2").style.width = 100 * inOut((t - a5 - 0.9) / 1.4) + "%";
+  const pv = prog(t, a5 + 2.3, 0.5);
+  $("covers").style.opacity = pv; $("covers").style.transform = `scale(${0.94 + 0.06 * pv})`;
+
+  // 6: LSTR coin turns once
+  const [, a6] = SCENES[5];
+  stagger("s6", t, a6);
+  const turn = inOut((t - a6 - 0.3) / 1.6);
+  $("lcoin").style.transform = `perspective(600px) rotateY(${(1 - turn) * 88}deg)`;
+
+  // 7: end card, gold sweep across the button
+  const [, a7] = SCENES[6];
+  stagger("s7", t, a7, 0.12, 0.1);
+  const sw = clamp((t - a7 - 1.4) / 1.1);
+  $("sheen").style.left = -50 + sw * 170 + "%";
+};
+window.DURATION = DURATION;
+render(0);
+</script>
+</body>
+</html>
