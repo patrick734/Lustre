@@ -1,0 +1,24 @@
+{
+  "addresses": {
+    "backing": "0xF50258D3c1dd88946C567920B986A12e65b50dAc",
+    "usdt0": "0x0200C29006150606B650577BBE7B6248F58470c1",
+    "weth": "0x4200000000000000000000000000000000000006",
+    "owner": "0x0377C55987E5b097c7735C24B6daE972eBA23DB2",
+    "guardian": "0x0377C55987E5b097c7735C24B6daE972eBA23DB2",
+    "treasury": "0x0377C55987E5b097c7735C24B6daE972eBA23DB2",
+    "insurance": "0x0377C55987E5b097c7735C24B6daE972eBA23DB2",
+    "pointsUpdater": "0x0377C55987E5b097c7735C24B6daE972eBA23DB2"
+  },
+  "zapPools": [
+    "0x2a487cFadb62E6b6C358DB1dFdF319B38b3c7a8d",
+    "0xaC7fC3e9b9d3377a90650fe62B858fF56bD841C9"
+  ],
+  "governance": {
+    "proposalThreshold": "100000000000000000000000",
+    "timelockDelay": 172800
+  },
+  "lstr": {
+    "token": "0x0000000000000000000000000000000000000000",
+    "airdropStart": 0
+  }
+}
