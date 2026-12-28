@@ -1,18 +1,18 @@
 import "server-only";
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { decodeEventLog, type Log } from "viem";
 import { ADDR, DEPLOY_BLOCK, DEPLOYED, GOLD_DECIMALS } from "./config";
 import { feeRouterAbi, lgoldAbi, porAbi, vaultAbi } from "./abi";
 import { serverClient } from "./chain";
 import { toNum } from "./format";
+import { readJson, USE_BLOB, writeJson } from "./store";
 
 /**
  * A small incremental indexer for the dashboard's history (Ink's public RPC only serves
- * ~1,000 blocks per eth_getLogs). It keeps its progress in .data/history.json and catches up
+ * ~1,000 blocks per eth_getLogs). It keeps its progress in history.json (Vercel Blob, or .data/ locally) and catches up
  * a bounded number of chunks per request, so the first visits after a long gap fill in over a few calls.
  */
 export type History = {
+  lgold?: string; // which deployment this file belongs to
   lastBlock: string;
   snapshots: { time: number; held: number; supply: number; ratioBps: number; tx: string }[];
   daily: Record<string, { minted: number; redeemed: number }>; // UTC day -> oz
@@ -20,7 +20,10 @@ export type History = {
   distributions: { time: number; token: string; staking: number; vault: number; treasury: number; insurance: number }[];
 };
 
-const FILE = path.join(process.cwd(), ".data", "history.json");
+const FILE = "history.json";
+// Blob writes are network calls: save at most this often (the in-memory copy is always current).
+const SAVE_EVERY_MS = USE_BLOB ? 60_000 : 0;
+let lastSave = 0;
 const RANGE = BigInt(process.env.LOGS_BLOCK_RANGE || "1000");
 const CHUNKS_PER_SYNC = 120;
 const PARALLEL = 4;
@@ -31,22 +34,26 @@ let syncing: Promise<void> | null = null;
 let lastSync = 0;
 
 function empty(): History {
-  return { lastBlock: (DEPLOY_BLOCK > 0n ? DEPLOY_BLOCK - 1n : 0n).toString(), snapshots: [], daily: {}, reports: [], distributions: [] };
+  return { lgold: ADDR.lgold?.toLowerCase(), lastBlock: (DEPLOY_BLOCK > 0n ? DEPLOY_BLOCK - 1n : 0n).toString(), snapshots: [], daily: {}, reports: [], distributions: [] };
 }
 
 async function load(): Promise<History> {
   if (mem) return mem;
   try {
-    mem = JSON.parse(await fs.readFile(FILE, "utf8")) as History;
-  } catch {
+    const r = await readJson<History>(FILE);
+    // a file from another deployment (other contracts) would be wrong here
+    mem = r && r.data.lgold === ADDR.lgold?.toLowerCase() ? r.data : empty();
+  } catch (e) {
+    console.error("history load:", (e as Error)?.message ?? e);
     mem = empty();
   }
   return mem;
 }
 
 async function save(h: History) {
-  await fs.mkdir(path.dirname(FILE), { recursive: true });
-  await fs.writeFile(FILE, JSON.stringify(h));
+  if (Date.now() - lastSave < SAVE_EVERY_MS) return;
+  lastSave = Date.now();
+  await writeJson(FILE, h);
 }
 
 const day = (t: number) => new Date(t * 1000).toISOString().slice(0, 10);

@@ -91,6 +91,8 @@ Not covered yet: concentrated-liquidity LP positions (NFTs). ERC-20 LP tokens ca
 
 ## Web
 
+Production runs on Vercel; step by step in [DEPLOY.md](DEPLOY.md). Contract addresses come from `web/src/lib/deployment.json` (`node web/scripts/sync-deployment.mjs` after a deploy). On Vercel the reserves history and the points files live in Vercel Blob; on a normal server they are local files.
+
 ```
 cd web
 npm install
@@ -101,7 +103,7 @@ npm run build && npm start
 
 Set `NEXT_PUBLIC_HOOKIT_URL` to the token's hookit.fun page once it exists (default `https://hookit.fun`), and `NEXT_PUBLIC_DOCS_URL` if there are docs. Until `NEXT_PUBLIC_LSTR` and `NEXT_PUBLIC_STAKING` are set, /lstr and /app/stake show "launching on hookit.fun".
 
-Browser reads go through `/api/rpc`, a read-only proxy to `RPC_URL`. Transactions are signed in the visitor's wallet. `/api/history` indexes snapshots, mints, redeems, vault reports and fee distributions into `.data/history.json`.
+Browser reads go through `/api/rpc`, a read-only proxy to `RPC_URL`. Transactions are signed in the visitor's wallet. `/api/history` indexes snapshots, mints, redeems, vault reports and fee distributions into `history.json` (Vercel Blob, or `.data/` locally).
 
 Checks: `npm run typecheck`, `npm test`.
 

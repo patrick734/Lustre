@@ -8,13 +8,16 @@
     "points": "node src/cli.mjs points",
     "airdrop": "node src/cli.mjs airdrop",
     "mining": "node src/cli.mjs mining",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "upload": "node scripts/upload.mjs",
+    "keeper": "node scripts/keeper.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "@openzeppelin/merkle-tree": "^1.0.8",
+    "@vercel/blob": "^3.0.1",
     "viem": "^2.58.15"
   }
 }

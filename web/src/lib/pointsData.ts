@@ -1,23 +1,22 @@
 import "server-only";
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { getAddress, isAddress } from "viem";
+import { readJson, USE_BLOB } from "./store";
 
-/** Files written by the points script. Re-read when they change on disk. */
-const DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.POINTS_DIR || "../points/out");
-const cache = new Map<string, { mtime: number; data: unknown }>();
+/** Files written by the points job. Blob reads are cached briefly; the job only updates hourly. */
+const TTL = USE_BLOB ? 30_000 : 0;
+const cache = new Map<string, { at: number; data: unknown }>();
 
 export async function readPointsFile<T>(name: "points.json" | "airdrop.json" | "mining.json"): Promise<T | null> {
-  const f = path.join(/*turbopackIgnore: true*/ DIR, name);
+  const hit = cache.get(name);
+  if (hit && Date.now() - hit.at < TTL) return hit.data as T;
   try {
-    const st = await fs.stat(f);
-    const hit = cache.get(f);
-    if (hit && hit.mtime === st.mtimeMs) return hit.data as T;
-    const data = JSON.parse(await fs.readFile(f, "utf8")) as T;
-    cache.set(f, { mtime: st.mtimeMs, data });
+    const r = await readJson<T>(`points/${name}`);
+    const data = r?.data ?? null;
+    cache.set(name, { at: Date.now(), data });
     return data;
-  } catch {
-    return null;
+  } catch (e) {
+    console.error(`points file ${name}:`, (e as Error)?.message ?? e);
+    return (hit?.data as T) ?? null;
   }
 }
 

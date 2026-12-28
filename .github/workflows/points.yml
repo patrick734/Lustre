@@ -1,0 +1,70 @@
+# Hourly: score Lustre Points from Ink and publish them for the site (Vercel Blob).
+# Also stores the hourly reserve snapshot and pays out collected fees, if a keeper wallet is set.
+# Secrets: BLOB_READ_WRITE_TOKEN (required), KEEPER_PRIVATE_KEY (optional: a fresh wallet with a little ETH on Ink).
+# Runs once points/config.json and contracts/deployments/57073.json are committed after the deploy.
+name: points
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: points
+  cancel-in-progress: false
+
+jobs:
+  points:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: points
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip until the contracts are deployed
+        id: ready
+        run: |
+          if [ -f config.json ] && [ -f ../contracts/deployments/57073.json ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "points/config.json or the deployment file is missing; nothing to do"; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: points/package-lock.json
+
+      - name: Restore the log cache
+        if: steps.ready.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: points/cache
+          key: points-cache-${{ github.run_id }}
+          restore-keys: points-cache-
+
+      - name: Score
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          npm ci
+          npm run points
+          if [ "$(node -e 'const c=require("./config.json");console.log(Date.now()/1000>=c.season.end?1:0)')" = "1" ]; then npm run airdrop || echo "airdrop not built yet (needs the PointsAirdrop contract from the $LSTR deploy)"; fi
+
+      - name: Publish
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: npm run upload
+
+      - name: Snapshot reserves and pay out fees
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
+        run: npm run keeper
+
+      - name: Save the log cache
+        if: steps.ready.outputs.ok == 'true' && always()
+        uses: actions/cache/save@v4
+        with:
+          path: points/cache
+          key: points-cache-${{ github.run_id }}
