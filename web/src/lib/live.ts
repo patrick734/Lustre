@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, createElement, useContext, useEffect, useState } from "react";
 import { zeroAddress, type Address } from "viem";
 import { ADDR, DEPLOYED, GOLD_DECIMALS, USDT_DECIMALS } from "./config";
 import { erc20Abi, feeRouterAbi, lgoldAbi, poolAbi, porAbi, stakingAbi, timelockAbi, vaultAbi } from "./abi";
@@ -120,16 +120,18 @@ export async function readLive(): Promise<Live | null> {
   };
 }
 
-/** Live protocol numbers, refreshed every `everyMs`. */
-export function useLive(everyMs = 15_000) {
-  const [live, setLive] = useState<Live | null>(null);
-  const [error, setError] = useState<string | null>(null);
+type LiveState = { live: Live | null; error: string | null };
+const LiveCtx = createContext<LiveState>({ live: null, error: null });
+
+/** One shared poll of the protocol numbers for the whole site. */
+export function LiveProvider({ children, everyMs = 12_000 }: { children: React.ReactNode; everyMs?: number }) {
+  const [state, setState] = useState<LiveState>({ live: null, error: null });
   useEffect(() => {
     let alive = true;
     const run = () =>
       readLive()
-        .then((l) => alive && (setLive(l), setError(null)))
-        .catch((e) => alive && setError(String(e?.shortMessage ?? e?.message ?? e)));
+        .then((l) => alive && setState({ live: l, error: null }))
+        .catch((e) => alive && setState((p) => ({ live: p.live, error: String(e?.shortMessage ?? e?.message ?? e) })));
     run();
     const id = setInterval(run, everyMs);
     return () => {
@@ -137,7 +139,12 @@ export function useLive(everyMs = 15_000) {
       clearInterval(id);
     };
   }, [everyMs]);
-  return { live, error };
+  return createElement(LiveCtx.Provider, { value: state }, children);
+}
+
+/** Live protocol numbers, shared by every component. */
+export function useLive() {
+  return useContext(LiveCtx);
 }
 
 export { USDT_DECIMALS };

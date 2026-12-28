@@ -48,7 +48,7 @@ function useNow(every = 1000) {
 
 export function Dashboard() {
   const t = useT();
-  const { live, error } = useLive(10_000);
+  const { live, error } = useLive();
   const h = useHistory();
 
   if (!DEPLOYED)
@@ -83,9 +83,10 @@ function Shell({ children }: { children: React.ReactNode }) {
   const t = useT();
   return (
     <div className="space-y-4 py-10">
-      <div className="mb-4">
-        <h1 className="text-3xl font-bold">{t("dash.title")}</h1>
-        <p className="mt-1 text-mute">{t("dash.sub")}</p>
+      <div className="mb-8">
+        <div className="eyebrow">Ink · on-chain</div>
+        <h1 className="font-display mt-2 text-5xl">{t("dash.title")}</h1>
+        <p className="mt-3 text-mute">{t("dash.sub")}</p>
       </div>
       {children}
     </div>
@@ -113,7 +114,7 @@ function Tile({ label, children, foot }: { label: string; children: React.ReactN
   return (
     <div className="card flex min-h-32 flex-col justify-between gap-2 p-5">
       <div className="text-xs uppercase tracking-wider text-mute">{label}</div>
-      <div className="text-2xl font-semibold md:text-3xl">{children}</div>
+      <div className="num font-display text-3xl md:text-4xl">{children}</div>
       {foot && <div className="text-xs text-mute">{foot}</div>}
     </div>
   );

@@ -208,10 +208,9 @@ function Wrap({ children }: { children: React.ReactNode }) {
   const t = useT();
   return (
     <div className="mx-auto max-w-xl space-y-4 py-10">
-      <h1 className="text-3xl font-bold">{t("sale.title")}</h1>
+      <h1 className="font-display text-5xl">{t("sale.title")}</h1>
       <p className="text-mute">{t("sale.d")}</p>
       {children}
-      <p className="text-xs text-mute">{t("r.token")}</p>
     </div>
   );
 }

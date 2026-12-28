@@ -96,20 +96,17 @@ export function Trade() {
   const [tab, setTab] = useState<Tab>(TABS.some((x) => x.id === initial) ? initial : "mint");
   const { address } = useWallet();
   const { b, reload } = useBalances(address);
-  const { live } = useLive(20_000);
+  const { live } = useLive();
 
   return (
-    <div className="mx-auto max-w-xl py-10">
-      <h1 className="mb-6 text-3xl font-bold">{t("app.title")}</h1>
-      <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-line bg-ink-2 p-1" role="tablist">
+    <div className="mx-auto max-w-[520px] py-12">
+      <div className="mb-6 text-center">
+        <div className="eyebrow">LGOLD · stLGOLD · LSTR</div>
+        <h1 className="font-display mt-2 text-5xl">{t("app.title")}</h1>
+      </div>
+      <div className="seg mb-4 overflow-x-auto" role="tablist">
         {TABS.map((x) => (
-          <button
-            key={x.id}
-            role="tab"
-            aria-selected={tab === x.id}
-            onClick={() => setTab(x.id)}
-            className={`shrink-0 rounded-lg px-3 py-2 text-sm ${tab === x.id ? "bg-ink-3 text-gold" : "text-mute hover:text-paper"}`}
-          >
+          <button key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}>
             {t(x.k)}
           </button>
         ))}
@@ -117,7 +114,7 @@ export function Trade() {
       {!DEPLOYED ? (
         <p className="card p-6 text-mute">{t("notDeployed")}</p>
       ) : (
-        <div className="card p-6">
+        <div className="card p-5 sm:p-6">
           {live?.mintPaused && (tab === "mint" || tab === "buy") && <p className="mb-4 text-sm text-bad">{t("warn.mintPaused")}</p>}
           {live?.redeemPaused && tab === "redeem" && <p className="mb-4 text-sm text-bad">{t("warn.redeemPaused", { t: new Date(live.redeemPausedUntil * 1000).toLocaleString() })}</p>}
           {tab === "mint" && <MintRedeem mode="mint" b={b} feeBps={live?.mintFeeBps ?? 0} onDone={reload} />}
@@ -135,20 +132,43 @@ function AmountInput({ value, onChange, balance, decimals, symbol }: { value: st
   const t = useT();
   const locale = useLocale();
   return (
-    <div className="space-y-2">
-      <div className="flex justify-between text-xs text-mute">
+    <div className="field">
+      <div className="mb-1 flex justify-between text-xs text-mute">
         <span>{t("f.amount")}</span>
         {balance !== undefined && (
-          <button className="num hover:text-gold" onClick={() => onChange(formatUnits(balance, decimals))}>
-            {t("f.balance")}: {fmt(Number(formatUnits(balance, decimals)), Math.min(decimals, 6), locale)} {symbol} · {t("f.max")}
-          </button>
+          <span className="num">
+            {t("f.balance")}: {fmt(Number(formatUnits(balance, decimals)), Math.min(decimals, 6), locale)}
+          </span>
         )}
       </div>
-      <div className="relative">
-        <input className="input num pr-24" inputMode="decimal" placeholder="0.0" value={value} onChange={(e) => onChange(e.target.value.replace(/[^0-9.,]/g, ""))} aria-label={t("f.amount")} />
-        <span className="absolute top-1/2 right-4 -translate-y-1/2 text-sm text-mute">{symbol}</span>
+      <div className="flex items-center gap-3">
+        <input className="num min-w-0 flex-1" inputMode="decimal" placeholder="0" value={value} onChange={(e) => onChange(e.target.value.replace(/[^0-9.,]/g, ""))} aria-label={t("f.amount")} />
+        {balance !== undefined && (
+          <button className="rounded-full border border-gold/30 px-2.5 py-1 text-xs text-gold hover:bg-gold/10" onClick={() => onChange(formatUnits(balance, decimals))}>
+            {t("f.max")}
+          </button>
+        )}
+        <TokenPill symbol={symbol} />
       </div>
     </div>
+  );
+}
+
+const TOKEN_DOT: Record<string, string> = {
+  XAUt0: "linear-gradient(135deg,#f7dc8c,#c48d2c)",
+  LGOLD: "linear-gradient(135deg,#fff1c2,#e6b84f)",
+  stLGOLD: "linear-gradient(135deg,#e6b84f,#7b61ff)",
+  LSTR: "linear-gradient(135deg,#a594ff,#5b3fd9)",
+  ETH: "linear-gradient(135deg,#c9d1ff,#6272d8)",
+  USDT0: "linear-gradient(135deg,#7fe3bf,#1f9e73)",
+};
+
+export function TokenPill({ symbol }: { symbol: string }) {
+  return (
+    <span className="flex shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1.5 pr-3 pl-1.5 text-sm font-semibold">
+      <span className="h-6 w-6 rounded-full" style={{ background: TOKEN_DOT[symbol] ?? "#555" }} />
+      {symbol}
+    </span>
   );
 }
 
@@ -171,12 +191,12 @@ function Action({ disabled, onClick, children }: { disabled?: boolean; onClick: 
   const { address } = useWallet();
   if (!address)
     return (
-      <div className="flex justify-center">
-        <ConnectButton />
+      <div className="grid [&>*]:w-full">
+        <ConnectButton big />
       </div>
     );
   return (
-    <button className="btn btn-gold w-full" disabled={disabled} onClick={onClick}>
+    <button className="btn btn-gold w-full !py-4 text-base" disabled={disabled} onClick={onClick}>
       {children}
     </button>
   );
@@ -205,7 +225,7 @@ function MintRedeem({ mode, b, feeBps, onDone }: { mode: "mint" | "redeem"; b: B
     <div className="space-y-4">
       <p className="text-sm text-mute">{t(mode === "mint" ? "mint.d" : "redeem.d")}</p>
       <AmountInput value={v} onChange={(x) => (setV(x), tx.reset())} balance={bal} decimals={GOLD_DECIMALS} symbol={mode === "mint" ? "XAUt0" : "LGOLD"} />
-      <div className="space-y-1 rounded-xl bg-ink/60 p-3">
+      <div className="space-y-2 rounded-2xl border border-white/6 bg-black/20 p-4">
         <Line k={t("f.fee")} v={`${pct(feeBps)} · ${fmt(Number(formatUnits(fee, GOLD_DECIMALS)), 6)}`} />
         <Line k={t("f.youGet")} v={<Gold oz={Number(formatUnits(out, GOLD_DECIMALS))} digits={6} />} />
       </div>
@@ -291,26 +311,29 @@ function Buy({ b, feeBps, onDone }: { b: Balances | null; feeBps: number; onDone
   return (
     <div className="space-y-4">
       <p className="text-sm text-mute">{t("buy.d")}</p>
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex items-center justify-between gap-3 text-sm">
         <span className="text-mute">{t("buy.pay")}</span>
-        {(["ETH", "USDT0"] as const).map((x) => (
-          <button key={x} onClick={() => (setPayWith(x), setV(""))} className={`rounded-lg border px-3 py-1 ${payWith === x ? "border-gold text-gold" : "border-line text-mute"}`}>
-            {x}
-          </button>
-        ))}
+        <div className="seg !p-1" role="tablist">
+          {(["ETH", "USDT0"] as const).map((x) => (
+            <button key={x} role="tab" aria-selected={payWith === x} onClick={() => (setPayWith(x), setV(""))} className="!px-4 !py-1.5">
+              {x}
+            </button>
+          ))}
+        </div>
       </div>
       <AmountInput value={v} onChange={(x) => (setV(x), tx.reset())} balance={bal} decimals={dec} symbol={payWith} />
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={stake} onChange={(e) => setStake(e.target.checked)} className="accent-[#e9b949]" />
         {t("buy.stake")}
       </label>
-      <div className="space-y-1 rounded-xl bg-ink/60 p-3">
+      {(quoting || qErr || quote) && (
+      <div className="space-y-2 rounded-2xl border border-white/6 bg-black/20 p-4">
         {quoting && <p className="text-sm text-mute">{t("buy.quote")}</p>}
         {qErr && <p className="text-sm text-bad">{qErr}</p>}
         {quote && (
           <>
             <Line k={t("f.youGet")} v={<Gold oz={Number(formatUnits(quote.out, GOLD_DECIMALS))} digits={6} />} />
-            <Line k={t("buy.impact")} v={<span className={high ? "text-bad" : ""}>{fmt(quote.impact, 2, locale)}%</span>} />
+            <Line k={t("buy.impact")} v={<span className={high ? "text-gold" : ""}>{fmt(quote.impact, 2, locale)}%</span>} />
             <Line
               k={t("f.minReceived")}
               v={
@@ -329,8 +352,9 @@ function Buy({ b, feeBps, onDone }: { b: Balances | null; feeBps: number; onDone
           </>
         )}
       </div>
+      )}
       {high && (
-        <p className="rounded-xl border border-bad/50 bg-bad/10 p-3 text-sm text-bad">
+        <p className="rounded-xl border border-gold/30 bg-gold/8 p-3 text-sm text-gold-2">
           {t("buy.impactWarn")} {blocked && t("buy.impactBlock", { p: MAX_IMPACT_PCT })}
         </p>
       )}
@@ -349,9 +373,6 @@ function Buy({ b, feeBps, onDone }: { b: Balances | null; feeBps: number; onDone
         {t("buy.btn")}
       </Action>
       <Status s={tx} />
-      <p className="text-xs text-mute" lang={lang}>
-        {t("r.liquidity")}
-      </p>
     </div>
   );
 }
@@ -369,15 +390,15 @@ function Earn({ b, onDone }: { b: Balances | null; onDone: () => void }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-mute">{t("earn.d")}</p>
-      <div className="flex gap-2 text-sm">
+      <div className="seg" role="tablist">
         {(["in", "out"] as const).map((m) => (
-          <button key={m} onClick={() => (setMode(m), setV(""))} className={`rounded-lg border px-3 py-1 ${mode === m ? "border-gold text-gold" : "border-line text-mute"}`}>
+          <button key={m} role="tab" aria-selected={mode === m} onClick={() => (setMode(m), setV(""))}>
             {t(m === "in" ? "earn.deposit" : "earn.withdraw")}
           </button>
         ))}
       </div>
       <AmountInput value={v} onChange={(x) => (setV(x), tx.reset())} balance={bal} decimals={mode === "in" ? GOLD_DECIMALS : shareDec} symbol={mode === "in" ? "LGOLD" : "stLGOLD"} />
-      <div className="rounded-xl bg-ink/60 p-3">
+      <div className="rounded-2xl border border-white/6 bg-black/20 p-4">
         <Line k={t("earn.yours")} v={<Gold oz={Number(formatUnits(b?.stAssets ?? 0n, GOLD_DECIMALS))} digits={6} />} />
       </div>
       <Action
@@ -421,7 +442,7 @@ function Stake({ b, onDone }: { b: Balances | null; onDone: () => void }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-mute">{t("stake.d")}</p>
-      <div className="space-y-1 rounded-xl bg-ink/60 p-3">
+      <div className="space-y-2 rounded-2xl border border-white/6 bg-black/20 p-4">
         <Line k={t("stake.staked")} v={`${fmt(Number(formatUnits(b?.staked ?? 0n, 18)), 2, locale)} LSTR`} />
         <Line k={t("stake.votes")} v={fmt(Number(formatUnits(b?.votes ?? 0n, 18)), 2, locale)} />
         {(b?.earned ?? []).map((e) => (
@@ -444,9 +465,9 @@ function Stake({ b, onDone }: { b: Balances | null; onDone: () => void }) {
           </button>
         </div>
       )}
-      <div className="flex gap-2 text-sm">
+      <div className="seg" role="tablist">
         {(["in", "out"] as const).map((m) => (
-          <button key={m} onClick={() => (setMode(m), setV(""))} className={`rounded-lg border px-3 py-1 ${mode === m ? "border-gold text-gold" : "border-line text-mute"}`}>
+          <button key={m} role="tab" aria-selected={mode === m} onClick={() => (setMode(m), setV(""))}>
             {t(m === "in" ? "stake.btn" : "stake.cooldown")}
           </button>
         ))}

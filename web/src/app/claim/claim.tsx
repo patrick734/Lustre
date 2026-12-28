@@ -35,7 +35,7 @@ export function Claim() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 py-10">
       <div>
-        <h1 className="text-3xl font-bold">{t("claim.title")}</h1>
+        <h1 className="font-display text-5xl">{t("claim.title")}</h1>
         <p className="mt-1 text-mute">{t("claim.sub")}</p>
       </div>
       {!address ? (

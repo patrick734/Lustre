@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/fraunces";
 import "./globals.css";
 import { Providers } from "./providers";
 import { Footer, Header } from "@/components/chrome";
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary", site: "@LustreOnInk" },
 };
 
-export const viewport: Viewport = { themeColor: "#1e1638" };
+export const viewport: Viewport = { themeColor: "#0b0a10" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

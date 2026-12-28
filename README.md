@@ -8,7 +8,7 @@ points/      Lustre Points: time-weighted points from on-chain balances, referra
 contracts/   Solidity (Foundry): LGOLD, stLGOLD, LSTR, sLSTR staking, fee router, proof of reserves,
              zap (ETH/USDT0 → LGOLD), fair-launch sale, points airdrop, merkle rewards, vesting, governor
 web/         Next.js site: home, /app (mint, redeem, buy, earn, stake), /reserves dashboard, /points, /claim,
-             /sale, /risks, /terms
+             /sale, /terms
              English, 简体中文, 繁體中文, 한국어; gold shown in oz, g, HK/TW tael, baht-weight, lượng or 돈
 lustre-launch-plan.md   launch plan
 ```
