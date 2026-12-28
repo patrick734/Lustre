@@ -13,7 +13,9 @@ export const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com/LustreOnInk
 export const X_URL_ZH = process.env.NEXT_PUBLIC_X_URL_ZH || "";
 export const X_URL_KO = process.env.NEXT_PUBLIC_X_URL_KO || "";
 export const TELEGRAM_URL = process.env.NEXT_PUBLIC_TELEGRAM_URL || "";
-export const TGE_DATE = process.env.NEXT_PUBLIC_TGE_DATE || "";
+/** $LSTR launches on hookit.fun. Link to the token's page there once it exists. */
+export const HOOKIT_URL = (process.env.NEXT_PUBLIC_HOOKIT_URL || "https://hookit.fun").trim();
+export const DOCS_URL = (process.env.NEXT_PUBLIC_DOCS_URL || "").trim();
 export const AUDIT_URLS = (process.env.NEXT_PUBLIC_AUDIT_URLS || "")
   .split(",")
   .map((s) => s.trim())
@@ -28,7 +30,6 @@ export const ADDR = {
   feeRouter: addr(process.env.NEXT_PUBLIC_FEE_ROUTER),
   por: addr(process.env.NEXT_PUBLIC_POR),
   zap: addr(process.env.NEXT_PUBLIC_ZAP),
-  sale: addr(process.env.NEXT_PUBLIC_SALE),
   timelock: addr(process.env.NEXT_PUBLIC_TIMELOCK),
   governor: addr(process.env.NEXT_PUBLIC_GOVERNOR),
   referrals: addr(process.env.NEXT_PUBLIC_REFERRALS),
@@ -47,7 +48,6 @@ export const DEPLOYED = Boolean(ADDR.lgold && ADDR.stLgold && ADDR.por);
 /** Gold token decimals (XAUt0: 6; 1 token = 1 troy ounce). LGOLD mirrors them. */
 export const GOLD_DECIMALS = 6;
 export const USDT_DECIMALS = 6;
-export const LSTR_SUPPLY = 100_000_000;
 
 export const explorerAddress = (a: string) => `${EXPLORER_URL}/address/${a}`;
 export const explorerTx = (h: string) => `${EXPLORER_URL}/tx/${h}`;

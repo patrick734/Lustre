@@ -31,6 +31,10 @@ export type Live = {
   snapshotCount: number;
   attestation: { date: number; hash: string; url: string; auditor: string } | null;
   timelockDelay: number | null;
+  lstrSupply: number | null; // set once $LSTR exists (hookit.fun)
+  stShares: number; // stLGOLD supply in shares
+  stRate: number; // LGOLD per stLGOLD
+  rewardEnds: number | null; // end of the current 7-day reward stream for LSTR stakers (LGOLD)
 };
 
 const c = browserClient();
@@ -92,6 +96,12 @@ export async function readLive(): Promise<Live | null> {
     ? Number(await c.readContract({ address: ADDR.timelock, abi: timelockAbi, functionName: "getMinDelay" }).catch(() => 0n))
     : null;
   const p = await prices().catch(() => ({ goldUsd: NaN, ethUsd: NaN }));
+  const [lstrSupply, stShares, oneShare, reward] = await Promise.all([
+    ADDR.lstr ? c.readContract({ address: ADDR.lstr, abi: erc20Abi, functionName: "totalSupply" }).catch(() => null) : Promise.resolve(null),
+    c.readContract({ address: st, abi: vaultAbi, functionName: "totalSupply" }),
+    c.readContract({ address: st, abi: vaultAbi, functionName: "convertToAssets", args: [10n ** 12n] }),
+    ADDR.staking ? c.readContract({ address: staking, abi: stakingAbi, functionName: "rewards", args: [lg] }).catch(() => null) : Promise.resolve(null),
+  ]);
 
   return {
     block,
@@ -117,6 +127,10 @@ export async function readLive(): Promise<Live | null> {
     snapshotCount: Number(count),
     attestation: attest[0] ? { date: Number(attest[0]), hash: attest[1], url: attest[2], auditor: attest[3] } : null,
     timelockDelay: delay,
+    lstrSupply: lstrSupply === null ? null : toNum(lstrSupply, 18),
+    stShares: toNum(stShares, 12),
+    stRate: toNum(oneShare, GOLD_DECIMALS),
+    rewardEnds: reward && reward[1] > 0n ? Number(reward[1]) : null,
   };
 }
 

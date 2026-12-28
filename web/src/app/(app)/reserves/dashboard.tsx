@@ -1,50 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ADDR, DEPLOYED, explorerAddress, explorerTx, LSTR_SUPPLY } from "@/lib/config";
+import { useMemo, useState } from "react";
+import { ADDR, DEPLOYED, explorerAddress, explorerTx } from "@/lib/config";
 import { Gold } from "@/components/chrome";
+import { Icon } from "@/components/icons";
+import { CountUp, HoverCard, Reveal, Skeleton, Stagger } from "@/components/motion";
+import { stApy7d, useHistory, useNow, type History } from "@/lib/useHistory";
 import { porAbi } from "@/lib/abi";
 import { ago, fmt, pct, short, usd } from "@/lib/format";
 import { useLive, type Live } from "@/lib/live";
 import { useLocale, usePrefs, useT } from "@/lib/prefs";
 import { useWallet } from "@/lib/wallet";
 import { browserClient } from "@/lib/chain";
-
-type History = {
-  snapshots: { time: number; held: number; supply: number; ratioBps: number; tx: string }[];
-  daily: Record<string, { minted: number; redeemed: number }>;
-  reports: { time: number; profit: number }[];
-  distributions: { time: number; token: string; staking: number; vault: number; treasury: number; insurance: number }[];
-  syncedTo: string;
-};
-
-function useHistory() {
-  const [h, setH] = useState<History | null>(null);
-  useEffect(() => {
-    let alive = true;
-    const run = () =>
-      fetch("/api/history")
-        .then((r) => r.json())
-        .then((j) => alive && setH(j))
-        .catch(() => {});
-    run();
-    const id = setInterval(run, 30_000);
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, []);
-  return h;
-}
-
-function useNow(every = 1000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), every);
-    return () => clearInterval(id);
-  }, [every]);
-  return now;
-}
 
 export function Dashboard() {
   const t = useT();
@@ -62,6 +29,7 @@ export function Dashboard() {
     <Shell>
       {error && !live && <p className="card p-4 text-sm text-bad">{error}</p>}
       {live && <Warnings live={live} />}
+      <Holdings live={live} />
       <Tiles live={live} h={h} />
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Flow h={h} />
@@ -81,15 +49,99 @@ export function Dashboard() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   const t = useT();
+  const locale = useLocale();
+  const { live } = useLive();
   return (
-    <div className="space-y-4 py-10">
-      <div className="mb-8">
-        <div className="eyebrow">Ink · on-chain</div>
-        <h1 className="font-display mt-2 text-5xl">{t("dash.title")}</h1>
-        <p className="mt-3 text-mute">{t("dash.sub")}</p>
-      </div>
+    <div className="space-y-5">
+      <Reveal className="card flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between md:p-8">
+        <div>
+          <div className="flex items-center gap-2 text-sm tracking-[0.16em] text-gold uppercase">
+            <Icon name="shield" size={20} /> {t("dash.title")}
+          </div>
+          <h1 className="font-display mt-3 text-4xl md:text-5xl">{t("por.title")}</h1>
+          <p className="mt-3 max-w-xl leading-relaxed text-mute">{t("dash.sub")}</p>
+        </div>
+        <div className="md:text-right">
+          <div className="font-display gold-text text-4xl md:text-5xl">
+            {live ? <CountUp value={live.held * live.goldUsd} format={(n) => usd(n, locale)} /> : DEPLOYED ? <Skeleton className="h-12 w-56" /> : "—"}
+          </div>
+          <div className="mt-2 flex items-center gap-2 text-sm font-semibold tracking-[0.16em] text-gold uppercase md:justify-end">
+            {t("por.total")} <span className="live-dot" /> {t("por.live")}
+          </div>
+        </div>
+      </Reveal>
       {children}
     </div>
+  );
+}
+
+/** Where the gold is, in the shape of the mockup's vault table: every row is read from Ink. */
+function Holdings({ live }: { live: Live | null }) {
+  const t = useT();
+  const locale = useLocale();
+  const { lang } = usePrefs();
+  const now = useNow(30_000);
+  const ok = !!live && live.held >= live.supply;
+  const rows = live
+    ? [
+        { name: t("por.row.lgold"), sub: `${t("por.row.lgoldSub")} · ${short(ADDR.lgold!)}`, oz: live.held, href: explorerAddress(ADDR.lgold!), verified: ok, label: ok ? t("por.verified") : t("por.below") },
+        { name: t("usage.st"), sub: `stLGOLD · ${short(ADDR.stLgold!)}`, oz: live.inVault, href: explorerAddress(ADDR.stLgold!), verified: true, label: t("por.lgoldIn") },
+        ...(ADDR.staking ? [{ name: t("usage.staking"), sub: `sLSTR · ${short(ADDR.staking)}`, oz: live.inStaking, href: explorerAddress(ADDR.staking), verified: true, label: t("por.lgoldIn") }] : []),
+      ]
+    : [];
+  return (
+    <Reveal delay={0.05} className="card overflow-hidden">
+      <div className="hidden grid-cols-[1.6fr_1.1fr_1fr_0.9fr_0.9fr] gap-4 border-b border-white/6 px-6 py-4 text-xs tracking-[0.16em] text-mute uppercase md:grid">
+        <span className="flex items-center gap-2">
+          <Icon name="bars" size={16} /> {t("por.col.where")}
+        </span>
+        <span>{t("por.col.amount")}</span>
+        <span>{t("por.col.update")}</span>
+        <span>{t("por.col.check")}</span>
+        <span className="text-right">{t("por.col.explorer")}</span>
+      </div>
+      {!live && (
+        <div className="space-y-3 p-6">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      )}
+      {rows.map((r) => (
+        <div key={r.name} className="grid gap-2 border-b border-white/5 px-6 py-4 last:border-0 md:grid-cols-[1.6fr_1.1fr_1fr_0.9fr_0.9fr] md:items-center md:gap-4">
+          <div>
+            <div className="font-medium">{r.name}</div>
+            <div className="num text-xs text-mute">{r.sub}</div>
+          </div>
+          <div>
+            <Gold oz={r.oz} digits={4} />
+            <div className="num text-xs text-mute">{usd(r.oz * (live?.goldUsd ?? 0), locale)}</div>
+          </div>
+          <div className="num text-sm text-mute">{live?.snapshot ? new Date(live.snapshot.time * 1000).toLocaleString(locale) : t("por.block", { n: live?.block.toString() ?? "" })}</div>
+          <div>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.1em] uppercase ${r.verified ? "border-good/40 text-good" : "border-bad/40 text-bad"}`}>
+              <Icon name="shield" size={14} /> {r.label}
+            </span>
+          </div>
+          <a href={r.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-paper/85 hover:text-gold md:justify-end">
+            <Icon name="arrow" size={15} /> {t("por.view")}
+          </a>
+        </div>
+      ))}
+      {live && (
+        <div className="flex flex-col gap-2 border-t border-white/6 bg-black/15 px-6 py-5 md:flex-row md:items-center md:justify-between">
+          <span className="text-sm font-semibold tracking-[0.16em] uppercase">{t("por.totalHeld")}</span>
+          <span className="text-right">
+            <span className="font-display gold-text block text-3xl">
+              <Gold oz={live.held} digits={4} />
+            </span>
+            <span className="text-xs text-mute">{live.snapshot ? t("dash.lastSnap", { t: ago(now / 1000 - live.snapshot.time, lang) }) : t("dash.noSnap")}</span>
+          </span>
+        </div>
+      )}
+      <p className="flex items-start gap-2 border-t border-white/6 px-6 py-4 text-sm text-mute">
+        <Icon name="shield" size={17} className="mt-0.5 shrink-0 text-gold" /> {t("dash.verify")}
+      </p>
+    </Reveal>
   );
 }
 
@@ -112,11 +164,11 @@ function Warnings({ live }: { live: Live }) {
 
 function Tile({ label, children, foot }: { label: string; children: React.ReactNode; foot?: React.ReactNode }) {
   return (
-    <div className="card flex min-h-32 flex-col justify-between gap-2 p-5">
+    <HoverCard className="flex min-h-32 flex-col justify-between gap-2 p-5">
       <div className="text-xs uppercase tracking-wider text-mute">{label}</div>
       <div className="num font-display text-3xl md:text-4xl">{children}</div>
       {foot && <div className="text-xs text-mute">{foot}</div>}
-    </div>
+    </HoverCard>
   );
 }
 
@@ -125,24 +177,19 @@ function Tiles({ live, h }: { live: Live | null; h: History | null }) {
   const locale = useLocale();
   const { lang } = usePrefs();
   const now = useNow();
-  const stApy = useMemo(() => {
-    if (!live || !h || live.vaultAssets <= 0) return 0;
-    const since = now / 1000 - 7 * 86400;
-    const profit = h.reports.filter((r) => r.time >= since).reduce((s, r) => s + r.profit, 0);
-    return (profit / live.vaultAssets) * (365 / 7) * 100;
-  }, [live, h, now]);
+  const stApy = stApy7d(live, h, now) ?? 0;
 
   if (!live)
     return (
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="card h-32 animate-pulse" />
+          <Skeleton key={i} className="h-32 !rounded-[1.25rem]" />
         ))}
       </div>
     );
   const ok = live.ratioBps >= 10_000;
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+    <Stagger className="grid grid-cols-2 gap-4 md:grid-cols-3">
       <Tile
         label={t("dash.ratio")}
         foot={live.snapshot ? t("dash.lastSnap", { t: ago(now / 1000 - live.snapshot.time, lang) }) : t("dash.noSnap")}
@@ -168,11 +215,11 @@ function Tiles({ live, h }: { live: Live | null; h: History | null }) {
       <Tile label={t("dash.yields")} foot={t("dash.stApy")}>
         <span className="num">{fmt(stApy, 2, locale)}%</span>
       </Tile>
-      <Tile label={t("dash.lstr")} foot={`${t("lstr.staked")}: ${fmt((live.stakedLstr / LSTR_SUPPLY) * 100, 2, locale)}%`}>
-        <span className="text-lg text-mute md:text-xl">{t("dash.lstrNotTrading")}</span>
+      <Tile label={t("por.snaps")} foot={t("por.snapsNote")}>
+        <span className="num">{live.snapshotCount}</span>
       </Tile>
       <p className="num col-span-full text-xs text-mute">{t("dash.lastRead", { n: live.block.toString(), t: ago((now - live.readAt) / 1000, lang) })}</p>
-    </div>
+    </Stagger>
   );
 }
 
@@ -214,15 +261,15 @@ function Flow({ h }: { h: History | null }) {
             return (
               <g key={x.d}>
                 <title>{`${x.d}: +${x.minted.toFixed(4)} oz / −${x.redeemed.toFixed(4)} oz`}</title>
-                <rect x={i * bw + 2} y={H - hm} width={bw / 2 - 2} height={hm} rx="2" fill="#e9b949" />
-                <rect x={i * bw + bw / 2} y={H - hr} width={bw / 2 - 2} height={hr} rx="2" fill="#6b4bff" />
+                <rect x={i * bw + 2} y={H - hm} width={bw / 2 - 2} height={hm} rx="2" fill="#e6b84f" />
+                <rect x={i * bw + bw / 2} y={H - hr} width={bw / 2 - 2} height={hr} rx="2" fill="#7b61ff" />
               </g>
             );
           })}
-          <text x="0" y={H + 16} fill="#b3abd6" fontSize="11">
+          <text x="0" y={H + 16} fill="#9d97a8" fontSize="11">
             {days[0].d}
           </text>
-          <text x={W} y={H + 16} fill="#b3abd6" fontSize="11" textAnchor="end">
+          <text x={W} y={H + 16} fill="#9d97a8" fontSize="11" textAnchor="end">
             {days[days.length - 1].d}
           </text>
         </svg>
@@ -233,7 +280,7 @@ function Flow({ h }: { h: History | null }) {
 
 function Usage({ live }: { live: Live | null }) {
   const t = useT();
-  if (!live) return <div className="card h-full min-h-48 animate-pulse" />;
+  if (!live) return <Skeleton className="h-full min-h-48 !rounded-[1.25rem]" />;
   const total = live.supply || 1;
   const parts = [
     { label: t("usage.st"), v: live.inVault, c: "#e9b949" },
@@ -290,7 +337,7 @@ function Snapshots({ h }: { h: History | null }) {
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
+      <div className="flex items-center justify-between border-b border-white/6 px-5 py-3">
         <h2 className="font-semibold">{t("snaps.title")}</h2>
         {address && (
           <button className="btn btn-ghost !px-3 !py-1.5 text-xs" disabled={busy} onClick={take}>
@@ -298,7 +345,7 @@ function Snapshots({ h }: { h: History | null }) {
           </button>
         )}
       </div>
-      {msg && <p className="border-b border-line px-5 py-2 text-xs text-mute">{msg}</p>}
+      {msg && <p className="border-b border-white/6 px-5 py-2 text-xs text-mute">{msg}</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-mute">
@@ -319,7 +366,7 @@ function Snapshots({ h }: { h: History | null }) {
               </tr>
             )}
             {rows.map((r) => (
-              <tr key={r.tx} className="border-t border-line/50">
+              <tr key={r.tx} className="border-t border-white/6/50">
                 <td className="num px-5 py-2">{new Date(r.time * 1000).toLocaleString(locale)}</td>
                 <td className="px-2 py-2">
                   <Gold oz={r.held} />
@@ -391,7 +438,7 @@ function Fees({ live, h }: { live: Live | null; h: History | null }) {
     }
     return out;
   }, [h, now]);
-  if (!live) return <div className="card h-40 animate-pulse" />;
+  if (!live) return <Skeleton className="h-40 !rounded-[1.25rem]" />;
   const s = live.split;
   return (
     <div className="card space-y-2 p-5 text-sm">
@@ -428,13 +475,15 @@ function Contracts({ live }: { live: Live | null }) {
     ["sLSTR staking", ADDR.staking],
     ["Fee router", ADDR.feeRouter],
     ["Zap", ADDR.zap],
-    ["Fair launch sale", ADDR.sale],
+    ["Points referrals", ADDR.referrals],
+    ["Points airdrop", ADDR.airdrop],
+    ["Mining rewards", ADDR.mining],
     ["Timelock", ADDR.timelock],
     ["Governor", ADDR.governor],
   ];
   return (
     <div className="card overflow-hidden">
-      <div className="border-b border-line px-5 py-3">
+      <div className="border-b border-white/6 px-5 py-3">
         <h2 className="font-semibold">{t("contracts.title")}</h2>
       </div>
       <ul className="divide-y divide-line/50 text-sm">

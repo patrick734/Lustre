@@ -12,6 +12,10 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // the fair-launch sale was replaced by the hookit.fun launch
+    return [{ source: "/sale", destination: "/lstr", permanent: false }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

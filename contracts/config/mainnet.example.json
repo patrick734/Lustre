@@ -7,31 +7,18 @@
     "guardian": "0x0000000000000000000000000000000000000000",
     "treasury": "0x0000000000000000000000000000000000000000",
     "insurance": "0x0000000000000000000000000000000000000000",
-    "marketing": "0x0000000000000000000000000000000000000000",
     "pointsUpdater": "0x0000000000000000000000000000000000000000"
   },
   "zapPools": [
     "0x2a487cFadb62E6b6C358DB1dFdF319B38b3c7a8d",
     "0xaC7fC3e9b9d3377a90650fe62B858fF56bD841C9"
   ],
-  "tge": 0,
-  "team": {
-    "wallets": [],
-    "amounts": []
-  },
-  "advisors": {
-    "wallets": [],
-    "amounts": []
-  },
-  "sale": {
-    "price": 20000,
-    "softCap": 50000000000,
-    "walletCap": 2000000000,
-    "start": 0,
-    "end": 0
-  },
   "governance": {
     "proposalThreshold": "100000000000000000000000",
     "timelockDelay": 172800
+  },
+  "lstr": {
+    "token": "0x0000000000000000000000000000000000000000",
+    "airdropStart": 0
   }
 }

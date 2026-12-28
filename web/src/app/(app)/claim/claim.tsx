@@ -1,5 +1,6 @@
 "use client";
 
+import { Reveal, Skeleton } from "@/components/motion";
 import { useCallback, useEffect, useState } from "react";
 import { formatUnits, type Address, type Hex } from "viem";
 import { ConnectButton } from "@/components/chrome";
@@ -33,11 +34,11 @@ export function Claim() {
   useEffect(load, [load]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 py-10">
-      <div>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <Reveal>
         <h1 className="font-display text-5xl">{t("claim.title")}</h1>
-        <p className="mt-1 text-mute">{t("claim.sub")}</p>
-      </div>
+        <p className="mt-2 text-mute">{t("claim.sub")}</p>
+      </Reveal>
       {!address ? (
         <div className="card flex justify-center p-8">
           <ConnectButton />
@@ -54,13 +55,13 @@ export function Claim() {
 
 function Shell({ title, rule, children }: { title: string; rule: string; children: React.ReactNode }) {
   return (
-    <section className="card space-y-4 p-6">
+    <Reveal as="section" className="card space-y-4 p-6">
       <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="font-display text-2xl">{title}</h2>
         <p className="text-sm text-mute">{rule}</p>
       </div>
       {children}
-    </section>
+    </Reveal>
   );
 }
 
@@ -114,7 +115,9 @@ function Airdrop({ c }: { c: Claims | null | undefined }) {
   const tx = useTx(() => read());
 
   let body: React.ReactNode;
-  if (c === undefined || (a && !s)) body = <div className="h-24 animate-pulse" />;
+  if (c === undefined) body = <Skeleton className="h-24 w-full" />;
+  else if (a && !contract) body = <p className="text-sm text-mute">{t("claim.afterLaunch")}</p>;
+  else if (a && !s) body = <Skeleton className="h-24 w-full" />;
   else if (!a) body = <p className="text-sm text-mute">{t("claim.notPublished")}</p>;
   else if (!a.entry) body = <p className="text-sm text-mute">{t("claim.notEligible")}</p>;
   else if (s) {
@@ -181,7 +184,7 @@ function Mining({ c }: { c: Claims | null | undefined }) {
   const tx = useTx(() => read());
 
   let body: React.ReactNode;
-  if (c === undefined || (m && !s)) body = <div className="h-24 animate-pulse" />;
+  if (c === undefined || (m && !s)) body = <div className="h-24 " />;
   else if (!m) body = <p className="text-sm text-mute">{t("claim.notPublished")}</p>;
   else if (!m.entry) body = <p className="text-sm text-mute">{t("claim.notEligible")}</p>;
   else if (s) {

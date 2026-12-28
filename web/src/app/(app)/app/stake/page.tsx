@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Trade } from "./trade";
+import { Stake } from "./stake";
 
-export const metadata: Metadata = { title: "App — mint, buy, earn and stake gold" };
+export const metadata: Metadata = { title: "Stake LSTR" };
 
 export default function Page() {
   return (
     <Suspense>
-      <Trade />
+      <Stake />
     </Suspense>
   );
 }

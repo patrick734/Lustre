@@ -1,5 +1,6 @@
 "use client";
 
+import { Reveal, Skeleton } from "@/components/motion";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { zeroAddress, type Address } from "viem";
@@ -51,21 +52,21 @@ export function Points() {
   }, [load]);
 
   return (
-    <div className="space-y-6 py-10">
-      <div>
+    <div className="space-y-6">
+      <Reveal>
         <h1 className="font-display text-5xl">{t("pts.title")}</h1>
-        <p className="mt-1 max-w-2xl text-mute">{t("pts.sub")}</p>
+        <p className="mt-2 max-w-2xl text-mute">{t("pts.sub")}</p>
         {d && (
           <p className="mt-2 text-sm text-gold">
             {!d.final && now < d.seasonEnd ? t("pts.ends", { s: d.season, t: new Date(d.seasonEnd * 1000).toLocaleString(locale) }) : t("pts.ended", { s: d.season })}
           </p>
         )}
-      </div>
+      </Reveal>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
         <Mine d={d} onSaved={load} />
         <div className="card space-y-3 p-6 text-sm">
-          <h2 className="font-semibold">{t("pts.how")}</h2>
+          <h2 className="font-display text-2xl">{t("pts.how")}</h2>
           <ul className="space-y-2">
             {(d?.sources ?? []).map((s) => (
               <li key={s.name} className="flex justify-between gap-3">
@@ -95,11 +96,11 @@ export function Points() {
 
       <div className="card overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
-          <h2 className="font-semibold">{t("pts.leaderboard")}</h2>
+          <h2 className="font-display text-2xl">{t("pts.leaderboard")}</h2>
           {d && <span className="num text-xs text-mute">{t("pts.updated", { n: d.block, t: ago(now - d.asOf, lang) })}</span>}
         </div>
         {d === undefined ? (
-          <div className="h-40 animate-pulse" />
+          <Skeleton className="h-40 w-full" />
         ) : !d ? (
           <p className="px-5 py-8 text-center text-mute">{t("pts.noData")}</p>
         ) : (
@@ -163,7 +164,7 @@ function Mine({ d, onSaved }: { d: Data | null | undefined; onSaved: () => void 
   if (!address)
     return (
       <div className="card flex flex-col items-start gap-4 p-6">
-        <h2 className="font-semibold">{t("pts.yours")}</h2>
+        <h2 className="font-display text-2xl">{t("pts.yours")}</h2>
         <p className="text-sm text-mute">{t("pts.connect")}</p>
         <ConnectButton />
       </div>
@@ -176,7 +177,7 @@ function Mine({ d, onSaved }: { d: Data | null | undefined; onSaved: () => void 
 
   return (
     <div className="card space-y-4 p-6">
-      <h2 className="font-semibold">{t("pts.yours")}</h2>
+      <h2 className="font-display text-2xl">{t("pts.yours")}</h2>
       {me ? (
         <>
           <div className="flex items-end justify-between gap-3">

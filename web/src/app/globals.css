@@ -144,6 +144,25 @@ body > * {
   background: rgb(230 184 79 / 0.06);
 }
 
+.btn-outline {
+  border: 1px solid rgb(230 184 79 / 0.65);
+  color: var(--color-gold-2);
+  background: rgb(230 184 79 / 0.03);
+}
+.btn-outline:hover:not(:disabled) {
+  background: rgb(230 184 79 / 0.1);
+  border-color: var(--color-gold);
+}
+
+/* soft gold border glow on hover (scale/brightness come from Framer Motion) */
+.card-glow {
+  transition: border-color 0.35s, box-shadow 0.35s;
+}
+.card-glow:hover {
+  border-color: rgb(230 184 79 / 0.35);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 0 0 1px rgb(230 184 79 / 0.08), 0 18px 50px -24px rgb(230 184 79 / 0.28);
+}
+
 .input {
   width: 100%;
   border-radius: 0.9rem;
@@ -213,6 +232,22 @@ body > * {
   color: #1a1206;
   background: linear-gradient(180deg, #f3d27f, #e0ad44);
   font-weight: 600;
+}
+
+/* hero light: beams fanning up from behind the button */
+.rays {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 1100px;
+  height: 760px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side at 50% 92%, rgb(230 184 79 / 0.35), transparent 70%),
+    conic-gradient(from 270deg at 50% 92%, transparent 0deg, rgb(230 184 79 / 0.16) 14deg, transparent 22deg, transparent 40deg, rgb(246 227 168 / 0.1) 52deg, transparent 62deg, transparent 80deg, rgb(230 184 79 / 0.22) 90deg, transparent 100deg, transparent 118deg, rgb(246 227 168 / 0.1) 128deg, transparent 140deg, transparent 158deg, rgb(230 184 79 / 0.16) 166deg, transparent 180deg, transparent 360deg);
+  -webkit-mask-image: radial-gradient(closest-side at 50% 92%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(closest-side at 50% 92%, #000 30%, transparent 100%);
 }
 
 @keyframes float {

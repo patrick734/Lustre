@@ -22,7 +22,8 @@ interface IReportingVault {
 /// @title FeeRouter
 /// @notice Receives protocol fees and splits them. Default split from the launch plan:
 ///         50% sLSTR stakers, 30% treasury, 20% insurance fund, 0% stLGOLD (governance can change it).
-///         Anyone can call `distribute`.
+///         Anyone can call `distribute`. Staking can be unset (address(0)) until $LSTR exists: the
+///         stakers' share then goes to the treasury.
 contract FeeRouter is Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -96,7 +97,7 @@ contract FeeRouter is Ownable2Step, ReentrancyGuard {
     }
 
     function _setRecipients(IStakingRewards s, IReportingVault v, address t, address i) private {
-        if (address(s) == address(0) || address(v) == address(0) || t == address(0) || i == address(0)) {
+        if (address(v) == address(0) || t == address(0) || i == address(0)) {
             revert ZeroAddress();
         }
         staking = s;
@@ -107,7 +108,7 @@ contract FeeRouter is Ownable2Step, ReentrancyGuard {
     }
 
     function _stakingAccepts(address token) private view returns (bool) {
-        if (staking.totalSupply() == 0) return false;
+        if (address(staking) == address(0) || staking.totalSupply() == 0) return false;
         uint256 n = staking.rewardTokenCount();
         for (uint256 k; k < n; ++k) {
             if (staking.rewardTokens(k) == token) return true;

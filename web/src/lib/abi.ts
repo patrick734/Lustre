@@ -83,25 +83,6 @@ export const poolAbi = parseAbi([
   "function token0() view returns (address)",
 ]);
 
-export const saleAbi = parseAbi([
-  "function buy(uint256 amount)",
-  "function claim()",
-  "function refund()",
-  "function price() view returns (uint256)",
-  "function tokensForSale() view returns (uint256)",
-  "function softCap() view returns (uint256)",
-  "function hardCap() view returns (uint256)",
-  "function walletCap() view returns (uint256)",
-  "function start() view returns (uint64)",
-  "function end() view returns (uint64)",
-  "function raised() view returns (uint256)",
-  "function paid(address) view returns (uint256)",
-  "function done(address) view returns (bool)",
-  "function succeeded() view returns (bool)",
-  "function payToken() view returns (address)",
-  "function lstrFor(uint256) view returns (uint256)",
-]);
-
 export const timelockAbi = parseAbi(["function getMinDelay() view returns (uint256)"]);
 
 export const referralsAbi = parseAbi([

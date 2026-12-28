@@ -2,6 +2,8 @@
 
 Launch plan v1, 27 Dec 2026. Draft for the founding team. English, with 中文 and 한국어 copy.
 
+> **Update, 28 Dec 2026: $LSTR launches on hookit.fun.** Lustre does not mint $LSTR and runs no sale of its own. The parts of this plan about the 100M fixed supply, the allocation table (section 2), `FairLaunchSale`, vesting and the "TGE" day are replaced by that launch; supply and distribution are whatever hookit.fun's launch gives. What stays: LGOLD, stLGOLD, proof of reserves, the fee router, Lustre Points, and staking, governance and the points airdrop, which are wired to the hookit.fun token after it is live (see the README, "Deploy", step 2).
+
 > Lustre is an independent project. It is not affiliated with, endorsed by or operated by Ink, Kraken, Tydro, Nado, Backed/xStocks, Tether or Paxos. Every integration below is a proposal until that party confirms it in writing or by governance vote.
 
 ---

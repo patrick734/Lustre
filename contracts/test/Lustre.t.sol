@@ -10,11 +10,10 @@ import {IVotes} from "@openzeppelin/contracts/governance/utils/IVotes.sol";
 
 import {LustreGold} from "../src/LustreGold.sol";
 import {StakedLustreGold} from "../src/StakedLustreGold.sol";
-import {LustreToken} from "../src/LustreToken.sol";
+import {MockLSTR} from "./mocks/MockLSTR.sol";
 import {LustreStaking} from "../src/LustreStaking.sol";
 import {FeeRouter, IStakingRewards, IReportingVault} from "../src/FeeRouter.sol";
 import {ProofOfReserves, ILustreGold} from "../src/ProofOfReserves.sol";
-import {FairLaunchSale} from "../src/FairLaunchSale.sol";
 import {PointsAirdrop} from "../src/PointsAirdrop.sol";
 import {MerkleRewards} from "../src/MerkleRewards.sol";
 import {LustreVesting} from "../src/LustreVesting.sol";
@@ -42,7 +41,7 @@ contract LustreTest is Test {
     MockToken usdt;
     LustreGold lgold;
     StakedLustreGold st;
-    LustreToken lstr;
+    MockLSTR lstr;
     LustreStaking staking;
     FeeRouter router;
     ProofOfReserves por;
@@ -61,7 +60,7 @@ contract LustreTest is Test {
         usdt = new MockToken("USDT0", 6);
         lgold = new LustreGold(IERC20(address(gold)), owner, treasury, guardian);
         st = new StakedLustreGold(IERC20(address(lgold)));
-        lstr = new LustreToken(address(this));
+        lstr = new MockLSTR(address(this), 1_000_000_000e18);
         staking = new LustreStaking(IERC20(address(lstr)), owner);
         router = new FeeRouter(owner, IStakingRewards(address(staking)), IReportingVault(address(st)), treasury, insurance);
         por = new ProofOfReserves(ILustreGold(address(lgold)), owner);
@@ -270,6 +269,30 @@ contract LustreTest is Test {
         assertEq(lgold.balanceOf(treasury) + lgold.balanceOf(insurance), fee);
     }
 
+    /// Before $LSTR launches there is no staking contract: stakers' share goes to the treasury,
+    /// then the owner connects staking after the launch.
+    function test_routerWithoutStakingUntilLstrLaunch() public {
+        FeeRouter r = new FeeRouter(owner, IStakingRewards(address(0)), IReportingVault(address(st)), treasury, insurance);
+        vm.prank(owner);
+        lgold.setFeeRecipient(address(r));
+        vm.prank(alice);
+        lgold.mint(50 * OZ, alice);
+        uint256 fee = (50 * OZ * 20) / 10_000;
+        r.distribute(address(lgold));
+        assertEq(lgold.balanceOf(insurance), (fee * 2000) / 10_000);
+        assertEq(lgold.balanceOf(treasury), fee - (fee * 2000) / 10_000);
+
+        vm.prank(owner);
+        staking.setNotifier(address(r), true);
+        vm.prank(owner);
+        r.setRecipients(IStakingRewards(address(staking)), IReportingVault(address(st)), treasury, insurance);
+        _stake(bob, 100e18);
+        vm.prank(alice);
+        lgold.mint(50 * OZ, alice);
+        r.distribute(address(lgold));
+        assertEq(lgold.balanceOf(address(staking)), (fee * 5000) / 10_000);
+    }
+
     function test_vaultShareOfFees() public {
         vm.prank(owner);
         router.setSplit(4000, 1000, 3000, 2000);
@@ -348,10 +371,6 @@ contract LustreTest is Test {
 
     // ------------------------------------------------------------------ LSTR supply + vesting
 
-    function test_fixedSupply() public view {
-        assertEq(lstr.totalSupply(), 100_000_000e18);
-    }
-
     function test_teamVesting_25pctAtCliff() public {
         uint64 start = uint64(block.timestamp);
         LustreVesting v = new LustreVesting(alice, start, 365 days, uint64(365 days / 4));
@@ -365,74 +384,6 @@ contract LustreTest is Test {
     }
 
     // ------------------------------------------------------------------ sale
-
-    function _sale(uint256 softCap) internal returns (FairLaunchSale s) {
-        // 10M LSTR at 0.02 USDT0 each = 200k hard cap
-        s = new FairLaunchSale(
-            IERC20(address(lstr)),
-            IERC20(address(usdt)),
-            treasury,
-            owner,
-            0.02e6,
-            10_000_000e18,
-            softCap,
-            2_000e6,
-            uint64(block.timestamp + 1 hours),
-            uint64(block.timestamp + 2 days)
-        );
-        lstr.transfer(address(s), 10_000_000e18);
-        usdt.mint(alice, 5_000e6);
-        usdt.mint(bob, 5_000e6);
-        vm.prank(alice);
-        usdt.approve(address(s), type(uint256).max);
-        vm.prank(bob);
-        usdt.approve(address(s), type(uint256).max);
-    }
-
-    function test_saleSuccess() public {
-        FairLaunchSale s = _sale(1_000e6);
-        vm.prank(alice);
-        vm.expectRevert(FairLaunchSale.NotOpen.selector);
-        s.buy(100e6);
-        vm.warp(block.timestamp + 1 hours);
-        vm.prank(alice);
-        s.buy(2_000e6);
-        vm.prank(alice);
-        vm.expectRevert(FairLaunchSale.OverWalletCap.selector);
-        s.buy(1);
-        vm.prank(bob);
-        s.buy(500e6);
-
-        vm.warp(block.timestamp + 2 days);
-        vm.prank(alice);
-        s.claim();
-        assertEq(lstr.balanceOf(alice), 100_000e18);
-        s.settle();
-        assertEq(usdt.balanceOf(treasury), 2_500e6);
-        assertEq(lstr.balanceOf(treasury), 10_000_000e18 - 125_000e18);
-        vm.prank(bob);
-        s.claim();
-        assertEq(lstr.balanceOf(bob), 25_000e18);
-        assertEq(lstr.balanceOf(address(s)), 0);
-    }
-
-    function test_saleFailRefunds() public {
-        FairLaunchSale s = _sale(50_000e6);
-        vm.warp(block.timestamp + 1 hours);
-        vm.prank(alice);
-        s.buy(1_000e6);
-        vm.warp(block.timestamp + 2 days);
-        vm.prank(alice);
-        vm.expectRevert(FairLaunchSale.Failed.selector);
-        s.claim();
-        vm.prank(alice);
-        s.refund();
-        assertEq(usdt.balanceOf(alice), 5_000e6);
-        s.settle();
-        assertEq(lstr.balanceOf(treasury), 10_000_000e18);
-    }
-
-    // ------------------------------------------------------------------ points airdrop + merkle rewards
 
     function _pair(bytes32 a, bytes32 b) internal pure returns (bytes32) {
         return a < b ? keccak256(abi.encode(a, b)) : keccak256(abi.encode(b, a));

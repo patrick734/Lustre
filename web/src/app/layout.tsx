@@ -3,7 +3,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/fraunces";
 import "./globals.css";
 import { Providers } from "./providers";
-import { Footer, Header } from "@/components/chrome";
+import { Ambient } from "@/components/motion";
 import { SITE_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
@@ -27,11 +27,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <Providers>
-          <Header />
-          <main className="mx-auto max-w-6xl px-4">{children}</main>
-          <Footer />
-        </Providers>
+        <Ambient />
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
