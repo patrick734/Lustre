@@ -116,6 +116,16 @@ export function Points() {
                 </tr>
               </thead>
               <tbody>
+                {d.leaderboard.length === 0 && (
+                  <tr className="border-t border-line/50">
+                    <td colSpan={5} className="px-5 py-8 text-center text-mute">
+                      {t("pts.empty")}{" "}
+                      <Link href="/app" className="text-gold underline">
+                        {t("pts.emptyCta")}
+                      </Link>
+                    </td>
+                  </tr>
+                )}
                 {d.leaderboard.map((r) => (
                   <tr key={r.address} className={`border-t border-line/50 ${r.address === address ? "bg-gold/10" : ""}`}>
                     <td className="num px-5 py-2 text-mute">{r.rank}</td>
