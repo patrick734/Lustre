@@ -103,3 +103,26 @@ export const saleAbi = parseAbi([
 ]);
 
 export const timelockAbi = parseAbi(["function getMinDelay() view returns (uint256)"]);
+
+export const referralsAbi = parseAbi([
+  "function setReferrer(address referrer)",
+  "function referrerOf(address) view returns (address)",
+  "function inviteCount(address) view returns (uint256)",
+]);
+
+export const airdropAbi = parseAbi([
+  "function claim(address account, uint256 total, bytes32[] proof) returns (uint256)",
+  "function claimed(address) view returns (uint256)",
+  "function vested(uint256 total) view returns (uint256)",
+  "function root() view returns (bytes32)",
+  "function start() view returns (uint64)",
+]);
+
+export const miningAbi = parseAbi([
+  "function claim(address account, address token, uint256 cumulative, bytes32[] proof) returns (uint256)",
+  "function claimed(address account, address token) view returns (uint256)",
+  "function root() view returns (bytes32)",
+  "function pendingRoot() view returns (bytes32)",
+  "function pendingAt() view returns (uint64)",
+  "function epoch() view returns (uint256)",
+]);

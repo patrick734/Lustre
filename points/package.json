@@ -1,0 +1,20 @@
+{
+  "name": "lustre-points",
+  "private": true,
+  "type": "module",
+  "description": "Lustre Points: time-weighted on-chain points, referral bonus, airdrop and liquidity-mining Merkle trees",
+  "scripts": {
+    "sync": "node src/cli.mjs sync",
+    "points": "node src/cli.mjs points",
+    "airdrop": "node src/cli.mjs airdrop",
+    "mining": "node src/cli.mjs mining",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@openzeppelin/merkle-tree": "^1.0.8",
+    "viem": "^2.58.15"
+  }
+}

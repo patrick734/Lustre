@@ -19,6 +19,9 @@ const map = {
   NEXT_PUBLIC_SALE: "FairLaunchSale",
   NEXT_PUBLIC_TIMELOCK: "Timelock",
   NEXT_PUBLIC_GOVERNOR: "Governor",
+  NEXT_PUBLIC_REFERRALS: "LustreReferrals",
+  NEXT_PUBLIC_AIRDROP: "PointsAirdrop",
+  NEXT_PUBLIC_MINING: "MerkleRewards",
 };
 for (const [env, key] of Object.entries(map)) {
   if (!d[key]) console.error(`missing ${key} in ${file}`);

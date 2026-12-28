@@ -73,6 +73,8 @@ export function Header() {
   const links = [
     { href: "/app", label: t("nav.app") },
     { href: "/reserves", label: t("nav.reserves") },
+    { href: "/points", label: t("nav.points") },
+    { href: "/claim", label: t("nav.claim") },
     { href: "/sale", label: t("nav.sale") },
     { href: "/risks", label: t("nav.risks") },
   ];

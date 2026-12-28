@@ -19,6 +19,7 @@ import {PointsAirdrop} from "../src/PointsAirdrop.sol";
 import {MerkleRewards} from "../src/MerkleRewards.sol";
 import {LustreVesting} from "../src/LustreVesting.sol";
 import {LustreGovernor} from "../src/LustreGovernor.sol";
+import {LustreReferrals} from "../src/LustreReferrals.sol";
 
 contract MockToken is ERC20 {
     uint8 private immutable d;
@@ -531,5 +532,35 @@ contract LustreTest is Test {
         gov.execute(targets, values, calls, keccak256(bytes(desc)));
         assertEq(lgold.mintFeeBps(), 10);
         assertEq(lgold.redeemFeeBps(), 10);
+    }
+
+    function test_referrals() public {
+        LustreReferrals r = new LustreReferrals();
+        address carol = makeAddr("carol");
+
+        vm.prank(alice);
+        vm.expectRevert(LustreReferrals.BadReferrer.selector);
+        r.setReferrer(alice); // self
+
+        vm.prank(alice);
+        vm.expectRevert(LustreReferrals.BadReferrer.selector);
+        r.setReferrer(address(0));
+
+        vm.prank(alice);
+        r.setReferrer(bob);
+        assertEq(r.referrerOf(alice), bob);
+        assertEq(r.inviteCount(bob), 1);
+
+        vm.prank(alice);
+        vm.expectRevert(LustreReferrals.AlreadySet.selector);
+        r.setReferrer(carol); // once only
+
+        vm.prank(bob);
+        vm.expectRevert(LustreReferrals.BadReferrer.selector);
+        r.setReferrer(alice); // no two-way referral
+
+        vm.prank(carol);
+        r.setReferrer(bob);
+        assertEq(r.inviteCount(bob), 2);
     }
 }

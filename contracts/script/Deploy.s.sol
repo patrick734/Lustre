@@ -17,6 +17,7 @@ import {LustreZap, ILGOLD, IWETH} from "../src/LustreZap.sol";
 import {FairLaunchSale} from "../src/FairLaunchSale.sol";
 import {PointsAirdrop} from "../src/PointsAirdrop.sol";
 import {MerkleRewards} from "../src/MerkleRewards.sol";
+import {LustreReferrals} from "../src/LustreReferrals.sol";
 import {LustreVesting} from "../src/LustreVesting.sol";
 import {LustreGovernor} from "../src/LustreGovernor.sol";
 
@@ -63,6 +64,7 @@ contract Deploy is Script {
         FairLaunchSale sale;
         PointsAirdrop airdrop;
         MerkleRewards mining;
+        LustreReferrals referrals;
         TimelockController timelock;
         LustreGovernor governor;
         LustreVesting ecosystem;
@@ -127,6 +129,9 @@ contract Deploy is Script {
         o.por = new ProofOfReserves(ILustreGold(address(o.lgold)), c.owner);
         o.zap = new LustreZap(ILGOLD(address(o.lgold)), IERC4626(address(o.st)), IWETH(c.weth), me);
         for (uint256 i; i < c.zapPools.length; ++i) o.zap.setPool(c.zapPools[i], true);
+
+        // ---- points: public referral record (no owner)
+        o.referrals = new LustreReferrals();
 
         // ---- token + staking + fees
         o.lstr = new LustreToken(me);
@@ -200,6 +205,7 @@ contract Deploy is Script {
         vm.serializeAddress(k, "FairLaunchSale", address(o.sale));
         vm.serializeAddress(k, "PointsAirdrop", address(o.airdrop));
         vm.serializeAddress(k, "MerkleRewards", address(o.mining));
+        vm.serializeAddress(k, "LustreReferrals", address(o.referrals));
         vm.serializeAddress(k, "Timelock", address(o.timelock));
         vm.serializeAddress(k, "Governor", address(o.governor));
         vm.serializeAddress(k, "EcosystemVesting", address(o.ecosystem));
