@@ -12,7 +12,7 @@ Images in this folder (drawn in code from the site logo, no AI images):
 | Name | Lustre \| Gold on Ink |
 | Handle | @LustreOnInk (what the site links to now). Pick another if it's taken and set `NEXT_PUBLIC_X_URL` to match. |
 | Bio | Tokenized gold on Ink. 1 LGOLD = 1 oz of gold, backed 1:1 by XAUt0 and redeemable any time. Every ounce checked on-chain. $LSTR launches on hookit.fun. |
-| Website | your Lustre site |
+| Website | https://www.getlustre.xyz |
 | Location | Ink |
 
 The bio is 151 of 160 characters.
@@ -38,7 +38,7 @@ Lustre: tokenized gold on Ink.
 
 Hold LGOLD or stLGOLD to earn points toward the $LSTR airdrop.
 
-<site link>
+https://www.getlustre.xyz
 ```
 
 262 of 280 characters with the link.
@@ -56,7 +56,7 @@ The only contract address:
 Stake LSTR for a share of Lustre's protocol fees, paid in gold and USDT0, and a vote on fees and new products.
 
 Trade: <hookit.fun token link>
-Lustre: <site link>
+Lustre: https://www.getlustre.xyz
 ```
 
 275 of 280 characters.
